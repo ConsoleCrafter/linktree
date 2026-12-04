@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News senden | Made by ConsoleCrafter | 0.0.4</title>
+<style>
+  :root { --bg:#1e1f22; --panel:#2b2d31; --line:#3f4147; --text:#f2f3f5; --muted:#b5bac1; --orange:#f57c00; --blurple:#5865f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font-family:"gg sans","Segoe UI",Helvetica,Arial,sans-serif; line-height:1.5; }
+  .wrap { max-width:620px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 20px; }
+  label { display:block; margin:16px 0 6px; font-weight:600; font-size:14px; }
+  select, input, textarea { width:100%; padding:10px 12px; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; }
+  select:focus, input:focus, textarea:focus { outline:2px solid var(--blurple); outline-offset:1px; }
+  textarea { min-height:160px; resize:vertical; }
+  .hint { color:var(--muted); font-size:13px; margin-top:4px; }
+  button { margin-top:20px; padding:12px 24px; background:var(--blurple); color:#fff; border:0; border-radius:6px; font:inherit; font-weight:600; cursor:pointer; }
+  button:hover { background:#4752c4; }
+  button:disabled { opacity:.6; cursor:wait; }
+  #status { margin-top:14px; font-weight:600; min-height:24px; }
+  .ok { color:#3ba55d; } .fail { color:#ed4245; }
+  h2 { font-size:16px; margin:32px 0 10px; color:var(--muted); }
+  .embed { background:var(--panel); border-left:4px solid var(--orange); border-radius:4px; padding:12px 16px; max-width:520px; }
+  .embed .t { font-weight:700; font-size:16px; margin-bottom:6px; }
+  .embed .d { white-space:pre-wrap; word-wrap:break-word; font-size:14px; }
+  .embed img { display:block; max-width:100%; border-radius:4px; margin-bottom:12px; }
+  .empty { color:var(--muted); font-style:italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>nachricht senden</h1>
+
+  <label for="kanal">channel</label>
+  <select id="kanal"></select>
+
+  <label for="titel">titel</label>
+  <input id="titel" type="text" placeholder="z. B. Neues Update ist da">
+
+  <label for="text">nachricht</label>
+  <textarea id="text" placeholder="Hier deine Nachricht schreiben..."></textarea>
+  <div class="hint">Fett: **Text** &nbsp; Kursiv: *Text*</div>
+
+  <label for="bild">Bild (optional)</label>
+  <input id="bild" type="file" accept="image/*">
+
+  <button id="senden">Senden</button>
+  <div id="status"></div>
+
+  <h2>so siehts aus</h2>
+  <div class="embed">
+    <img id="pBild" alt="" hidden>
+    <div class="t" id="pTitel"></div>
+    <div class="d" id="pText"></div>
+    <div class="empty" id="pLeer">du musst oben was schreiben dass du hier was siehst du äumel (just kidding)</div>
+  </div>
+</div>
+
+<script>
+// name und bild vom hooky
+  var WEBHOOK_NAME = "News";
+  var WEBHOOK_BILD = "https://cdn.discordapp.com/icons/923908464563060756/c3bfbb9bc8c590af982f3e0bb89a9473.png?size=512";
+
+// channel hookys
+  var KANAELE = [
+    ["dev chat", "https://discord.com/api/webhooks/1578403932684689418/aYgOfreHKUkya1Bl5LVlAKvCW7ieuV_TjdU0yGz9KYoJtnqXTQaENAe5a_evV-6kzoUl"],
+    ["willkommen", "https://discord.com/api/webhooks/1578404767409905715/mo9qsSwxv8H9j6opFkYwrQ-W_CRfRqh0ed74hNDkYqJfSjcV8FNnOxTM0FOl02_o93JD"],
+    ["ankündigungen", "https://discord.com/api/webhooks/1578404838503358496/hSX-JlvvsWl2hIJGrUtdJ5yaWcJv08iMUB21lEynG-CtvcFyOT_zPqqoBMOkGe51R-fU"],
+    ["server regeln", "https://discord.com/api/webhooks/1578404885018312784/odmYQKauww9EHsTBYmxYcQVI2r3gPcSH24nMLDPXXCRK4exhBpg3ESJFLiVo17V_NwvA"],
+    ["server informationen", "https://discord.com/api/webhooks/1578404931558187058/wQyj1wpFYyIVbDBeYDIOwcvksL5Fcw-B7htHur8ewDF5DswCQLFmgvLNQFkJo62tt2dX"],
+    ["server updates", "https://discord.com/api/webhooks/1578404529379213412/basu4KFXX_XrN9es15qtHwX-IehIbQI8v59tUMpYDT1IY3JAHIndWagvf1ldqCbXfV1L"],
+    ["server status", "https://discord.com/api/webhooks/1578405030556471438/7selxf2kfa86vrEtc6-qCw-JK2FoiMqboH_hNgRyotM64l6NSyIdxUvYEELZ8TA_MjMR"],
+    ["ingame news", "https://discord.com/api/webhooks/1578405063620169748/L58iJr5kC6-_B86XiKoiuXya_EUvXifXrUzVCV4_OSZZdXL8pHTLqU4aBKoTA64SbEWb"],
+    ["server-vorstellung", "https://discord.com/api/webhooks/1578405273129713686/cN0j1hHxOZYw77kX22VCKlaopGkSIubw_LZFEz9UWMrbGgYNZmTQM7tuxzpgQ5nfutdg"],
+    ["map informationen", "https://discord.com/api/webhooks/1578405330667180034/aeYZhQwDB9QrhM3vm6RXI72U-U6m5ZPhottTRBoXw13vpoE5Gv0kiijo0IFX4xJ1K76t"],
+    ["loot informationen", "https://discord.com/api/webhooks/1578405397692424262/5dDmPDCOvba_q57Zl8-Z-SXi2pycacScqasZDrAjWWnLABI_eOrEVKt7oeQtUJpkc_zL"],
+    ["fahrzeuge", "https://discord.com/api/webhooks/1578405452117442631/q5L1fL9IJ8ZvZv7Dd4OrOEOGKhbMU2ckDoIbD9Z-KOgNZfdv-BLHQw0JaMb1Q7DUi3gc"],
+    ["waffen informationen", "https://discord.com/api/webhooks/1578405508690223266/WSMDjU_u0hQnAY2KjRcKymaX0Njb6pe2p4gJXbbhMNOYWbd0W4VW3Zcvcz_c2lV07Ejr"],
+    ["mods und features", "https://discord.com/api/webhooks/1578405643772104724/FdwJsz-hWqN81ZMuapqXEKAbUurjXcvBdYROsjv3J4DwNdM0tRZElgmSza6WXkIe4DEA"],
+    ["standard chat", "https://discord.com/api/webhooks/1578405707181727775/gfuovGR-52zvCrBNbVbGckwYgOGjZwP8f2lRbr5XcF44Fx_J1_Bu0FFTzvmf-jNd68mw"],
+    ["gaming chat", "https://discord.com/api/webhooks/1578405778119860276/0svLoCtToNSVbB9YahuZ19oAA0qxHOSsPR8x_ZxOkcDU0NKRshSXRAjH7K6q7Bj_3lm5"],
+    ["screenshots", "https://discord.com/api/webhooks/1578405817969934406/ksbTjTdHvUgypeSlebOczm8N_dzuA-x-3ikq8t9JWFawJaldmDvo52phsQPWwGcxci8R"],
+    ["clips und videos", "https://discord.com/api/webhooks/1578405859866845255/exvD6hkkW3I2Jt1SCzrYg6qSnEP5H9P22HWJT704gTQL_dFpWMibpB4O1YCUK1sQK9VO"],
+    ["memes", "https://discord.com/api/webhooks/1578405907417538653/FNp9WapKu34oirG6D16ZbcMRU0PlUfOyuJW4LBRKqfO0c2JtNJtPiFk8vV-m1Wf2DDK4"],
+    ["mitspieler suche", "https://discord.com/api/webhooks/1578405943455121551/wsF7Ft3Jgr4bAdHgej9ndTw_d8u1W5xy8jimeP2qQZEbmzt3X_F0RmHtJwK56tEHGiz3"],
+    ["überlebens tipps", "https://discord.com/api/webhooks/1578406020789698642/PSVMquXWwEP9A0zw5VQ952jgp9OhIsMuo7GZQrKpSAYjLkUA9rqERsEPbMb5zl5_mIBX"],
+    ["basen und raids", "https://discord.com/api/webhooks/1578406422276866173/6hBSO1XrX6QDocAVygT1Bgsm0Z_6gogpqtsMc6sktQD5v_6UVYGEglYw3tQfUP8W5LJW"],
+    ["handel und tausch", "https://discord.com/api/webhooks/1578406504724439111/k3qQDChhjJYhNgQ2bx2x2TVCe5shtIJanMSVCvq03og3rHw0zx12iC4ytTf4zj9rtksJ"],
+    ["loot funde", "https://discord.com/api/webhooks/1578406566456205404/mv4e0zh4iySwqAL67RmpHgNepRwBRCaJ_L-urjeBVEq-FVjtsoB4nfYcIYAPxgvw_PKt"],
+    ["ticket erstellen", "https://discord.com/api/webhooks/1578406607232966679/Vn0u5e1RFMBRXhBmMYUrXfu-mRFdVh_ipIwyO43oYJKmhawHbVGTTJqcipGnMn3VFUve"],
+    ["hilfe und fragen", "https://discord.com/api/webhooks/1578406654301577257/pBzbvWjavHmryt1PjsOkzW6IsQYBRZp7QQQFCOORMJhdE44LFCaPpiqE-k1E9IVNjyU7"],
+    ["bug report", "https://discord.com/api/webhooks/1578406725827166269/EfA87KVpJcxDgxcLIiZqQY0P22SCQSrXxRhVMZs_-NNgEYt-W3Iy0LM2qOCxmDONEjW7"],
+    ["spieler melden", "https://discord.com/api/webhooks/1578406763911315526/pRCYM1abkDSH2U-CGzZdc07Zo1oNc_DaLBY-6VSi_UyebDtIPSDx9_haSoiuDBWSL3tD"],
+    ["feedback", "https://discord.com/api/webhooks/1578406818948976833/Jo5w6FQqvRv0hIj1BaR_wcIpW4nEGfaqmcUEx5yhD5gAoKmKRaEEpvOj4z9ZHXsm2tTn"],
+    ["team ankündigungen", "https://discord.com/api/webhooks/1578404262394986536/kQPpGnpe-_jzubwDKVNv6fXayilV2GDx2lRAIUEVrTUtrnnTL63IFmqWb85ATw4xRe83"],
+    ["team chat", "https://discord.com/api/webhooks/1578406950654320700/B6ex_uak04Q6QLExkso5c2--koqVMER_MIPvqXKryZk44mzAbPVXNAVbo1woTkBZPTHB"],
+    ["ticket logs", "https://discord.com/api/webhooks/1578406990995259512/5X_F6f2ZLiNpCtppbh7Van2npCcL4r9LnJ4CYUa9ygsqJmcWKy-SwXlfbPeePDnU_gB2"]
+  ];
+
+  var kanal = document.getElementById("kanal");
+  var titel = document.getElementById("titel");
+  var text = document.getElementById("text");
+  var bild = document.getElementById("bild");
+  var status = document.getElementById("status");
+  var btn = document.getElementById("senden");
+
+  // channelliste
+  KANAELE.forEach(function (k, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = "# " + k[0];
+    kanal.appendChild(o);
+  });
+
+  // preshow
+  function vorschau() {
+    document.getElementById("pTitel").textContent = titel.value;
+    document.getElementById("pText").textContent = text.value;
+    var img = document.getElementById("pBild");
+    if (bild.files.length) { img.src = URL.createObjectURL(bild.files[0]); img.hidden = false; } else { img.hidden = true; }
+    document.getElementById("pLeer").hidden = !!(titel.value || text.value || bild.files.length);
+  }
+  [titel, text, bild].forEach(function (el) { el.addEventListener("input", vorschau); el.addEventListener("change", vorschau); });
+
+  // senden
+  btn.addEventListener("click", function () {
+    if (!titel.value.trim() && !text.value.trim()) {
+      status.className = "fail";
+      status.textContent = "Bitte erst einen Titel oder eine Nachricht schreiben.";
+      return;
+    }
+    var t = titel.value.trim(), d = text.value.trim();
+    var datei = bild.files.length ? bild.files[0] : null;
+    var dateiname = datei ? "bild." + ((datei.name.split(".").pop() || "png").toLowerCase()) : "";
+    var url = KANAELE[kanal.value][1];
+
+// normale variante
+    function banner() {
+      var teile = [];
+      if (datei) teile.push({ type: 12, items: [{ media: { url: "attachment://" + dateiname } }] });
+      teile.push({ type: 10, content: (t ? "## " + t + "\n" : "") + d });
+      return { username: WEBHOOK_NAME, avatar_url: WEBHOOK_BILD, flags: 32768,
+               components: [{ type: 17, accent_color: 0xF57C00, components: teile }] };
+    }
+// wenns nicht geht
+    function einfach() {
+      var e = { color: 0xF57C00 };
+      if (t) e.title = t;
+      if (d) e.description = d;
+      if (datei) e.image = { url: "attachment://" + dateiname };
+      return { username: WEBHOOK_NAME, avatar_url: WEBHOOK_BILD, embeds: [e] };
+    }
+    function senden(payload, adresse) {
+      var daten = new FormData();
+      if (datei) daten.append("files[0]", datei, dateiname);
+      daten.append("payload_json", JSON.stringify(payload));
+      return fetch(adresse, { method: "POST", body: daten });
+    }
+
+    btn.disabled = true;
+    status.className = "";
+    status.textContent = "Wird gesendet...";
+
+    senden(banner(), url + "?with_components=true").then(function (r) {
+      if (r.ok) return r;
+      return senden(einfach(), url);   // banner broken xD
+    }).then(function (r) {
+      if (r.ok) {
+        status.className = "ok";
+        status.textContent = "Gesendet in # " + KANAELE[kanal.value][0];
+        titel.value = ""; text.value = ""; bild.value = "";
+        vorschau();
+      } else {
+        status.className = "fail";
+        status.textContent = "Fehler beim Senden (Code " + r.status + ").";
+      }
+    }).catch(function () {
+      status.className = "fail";
+      status.textContent = "Fehler: keine Verbindung zu Discord.";
+    }).then(function () { btn.disabled = false; });
+  });
+
+  vorschau();
+</script>
+</body>
+</html>
