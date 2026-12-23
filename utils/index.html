@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Schriften und Zeichen</title>
+<style>
+body{max-width:45em;margin:auto;padding:8px;overflow-wrap:anywhere}
+details>:not(summary){margin-left:1.5em}
+summary{font-size:1.2em;padding:.4em 0}
+.z{width:2.4em;height:2.4em;margin:2px;font-size:1.1em}
+.k{height:2.4em;margin:2px;font-size:1.1em}
+.f{display:block;width:100%;margin:4px 0;padding:.5em;font-size:1.1em;text-align:left;unicode-bidi:bidi-override}
+details>.f{width:calc(100% - 1.5em)}
+</style>
+</head>
+<body>
+<h1>Schriften und Zeichen</h1>
+
+<details name="teil">
+<summary><big><big>Schriften</big></big></summary>
+<p><textarea id="eingabe" rows="3" cols="35" placeholder="Dein Text"></textarea></p>
+<div id="schriften"></div>
+</details>
+
+<details name="teil">
+<summary><big><big>Zeichen</big></big></summary>
+<div id="zeichen"></div>
+</details>
+
+<noscript>Ohne JavaScript geht hier leider nichts.</noscript>
+
+<script>
+// Kleine Helfer
+function neu(tag, text, wohin) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  wohin.append(e);
+  return e;
+}
+
+function kopieren(text, knopf) {
+  const bestaetigen = () => {
+    if (knopf.dataset.alt) return;
+    knopf.dataset.alt = knopf.textContent;
+    knopf.textContent = "✓";
+    setTimeout(() => { knopf.textContent = knopf.dataset.alt; delete knopf.dataset.alt; }, 700);
+  };
+  const notloesung = () => {
+    const t = document.createElement("textarea");
+    t.value = text;
+    document.body.append(t);
+    t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    if (ok) bestaetigen();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(bestaetigen, notloesung);
+  else notloesung();
+}
+
+function kopierknopf(text, wohin, klasse) {
+  const b = neu("button", text, wohin);
+  b.className = klasse;
+  b.onclick = () => kopieren(b.dataset.alt || b.textContent, b);
+  return b;
+}
+  
+// wichtige zeichen
+const zeichenGruppen = [
+  ["Pfeile", "➔➙~➠➢~➯➱~➳➵➸➺~➾←~↨↫~⇪»«›‹◄►▲▼◀▶△▽◁▷⟰~⟿"],
+  ["Sterne und Blumen", "★☆✦✧✩~❃❅~❋⋆⍟⍣۞❖✢✣✤✥⊹⋇~⋌☼☽☾❂❁"],
+  ["Schach, Karten und Würfel", "♔~♟♠♣♥♦♤♧♡♢⚀~⚅⚑⚐⚚☤☥☦☧☨☩☫☬☭"],
+  ["Herzen, Noten und Haken", "❥❦❧♡♩~♯✆✎~✡♾♲~♽"],
+  ["Formen", "■~◯⬒~⬚⬝~⬯⏣⎔⎕"],
+  ["Linien und Rahmen", "│┃┆┇┊┋╎╏║─━┄┅┈┉╌╍═┌~╋╔╦╗╠╬╣╚╩╝╒╓╕╖╘╙╛╜╞╟╡╢╤╥╧╨╪╫▀~▟"],
+  ["Zahlen, Brüche und Ziffern", "①~⑳❶~❿⓫~⓴⓪⓿⓵~⓾➀~➓Ⅰ~Ⅻⅰ~ⅻ½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞"],
+  ["Klammern und Satzzeichen", "【】〔〕〖〗〘〙〚〛《》〈〉「」『』⦗⦘⧼⧽﴾﴿❨~❵﹌﹋﹏﹉﹊﹍﹎⁂⁑⁎⁕⁖⁘~⁞¤§¶†‡•‣․‥…‧‰‱′~‸※‽‾‿⁀⁁⁃⁄⁅⁆⁇⁈⁊⁋⁌⁍⁏⁐⁒⁓⁔⁗"],
+  ["Mathe und Technik", "∀~⋃"],
+  ["Kaomoji", ["¯\\_(ツ)_/¯", "( ͡° ͜ʖ ͡°)", "ಠ_ಠ", "(╯°□°)╯︵ ┻━┻", "┬─┬ノ( º _ ºノ)", "ʕ•ᴥ•ʔ", "(づ｡◕‿‿◕｡)づ", "(•_•)", "( •_•)>⌐■-■", "(⌐■_■)", "(ಥ﹏ಥ)", "(^‿^)", "(｡♥‿♥｡)", "ヽ(•‿•)ノ", "(¬‿¬)", "(>_<)", "(o_O)", "(=^･ω･^=)", "ᕕ( ᐛ )ᕗ", "༼ つ ◕_◕ ༽つ"]]
+];
+
+function auspacken(s) {
+  const z = [...s], out = [];
+  for (let i = 0; i < z.length; i++) {
+    if (z[i + 1] === "~") {
+      for (let c = z[i].codePointAt(0), e = z[i + 2].codePointAt(0); c <= e; c++) out.push(String.fromCodePoint(c));
+      i += 2;
+    } else out.push(z[i]);
+  }
+  return out;
+}
+
+for (const [name, inhalt] of zeichenGruppen) {
+  const gruppe = neu("details", "", zeichen);
+  neu("summary", name, gruppe);
+  const absatz = neu("p", "", gruppe);
+  for (const z of Array.isArray(inhalt) ? inhalt : auspacken(inhalt)) {
+    kopierknopf(z, absatz, [...z].length === 1 ? "z" : "k");
+    absatz.append(" ");
+  }
+}
+
+// font liste
+const GROSS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", KLEIN = GROSS.toLowerCase(), ZIFFERN = "0123456789";
+
+// unicode
+function block(gross, klein, zahl, luecken = {}) {
+  const m = {};
+  [...GROSS].forEach((c, i) => m[c] = String.fromCodePoint(gross + i));
+  [...KLEIN].forEach((c, i) => m[c] = String.fromCodePoint(klein + i));
+  if (zahl) [...ZIFFERN].forEach((c, i) => m[c] = String.fromCodePoint(zahl + i));
+  return Object.assign(m, luecken);
+}
+// zeichenliste
+function liste(klein, gross = klein, zahl = "") {
+  const m = {};
+  [...klein].forEach((c, i) => m[KLEIN[i]] = c);
+  [...gross].forEach((c, i) => m[GROSS[i]] = c);
+  [...zahl].forEach((c, i) => m[ZIFFERN[i]] = c);
+  return m;
+}
+function kreise(start, eins, null_) {
+  const m = block(start, start, 0);
+  for (let i = 1; i <= 9; i++) m[i] = String.fromCodePoint(eins + i - 1);
+  m[0] = null_;
+  return m;
+}
+const ersetzen = m => t => [...t].map(c => m[c] || c).join("");
+const mitZeichen = z => t => [...t].map(c => c === "\n" ? c : c + z).join("");
+
+// eine line, schrott
+const schriften = [
+  ["Fett und kursiv"],
+  ["", ersetzen(block(0x1D400, 0x1D41A, 0x1D7CE))],
+  ["", ersetzen(block(0x1D434, 0x1D44E, 0, {h: "ℎ"}))],
+  ["", ersetzen(block(0x1D468, 0x1D482))],
+  ["", ersetzen(block(0x1D5A0, 0x1D5BA, 0x1D7E2))],
+  ["", ersetzen(block(0x1D5D4, 0x1D5EE, 0x1D7EC))],
+  ["", ersetzen(block(0x1D608, 0x1D622))],
+  ["", ersetzen(block(0x1D63C, 0x1D656))],
+  ["", ersetzen(block(0x1D670, 0x1D68A, 0x1D7F6))],
+  ["Schnörkel"],
+  ["", ersetzen(block(0x1D49C, 0x1D4B6, 0x1D7E2, {B:"ℬ",E:"ℰ",F:"ℱ",H:"ℋ",I:"ℐ",L:"ℒ",M:"ℳ",R:"ℛ",e:"ℯ",g:"ℊ",o:"ℴ"}))],
+  ["", ersetzen(block(0x1D4D0, 0x1D4EA))],
+  ["", ersetzen(block(0x1D504, 0x1D51E, 0, {C:"ℭ",H:"ℌ",I:"ℑ",R:"ℜ",Z:"ℨ"}))],
+  ["", ersetzen(block(0x1D56C, 0x1D586))],
+  ["", ersetzen(block(0x1D538, 0x1D552, 0x1D7D8, {C:"ℂ",H:"ℍ",N:"ℕ",P:"ℙ",Q:"ℚ",R:"ℝ",Z:"ℤ"}))],
+  ["", ersetzen(block(0xFF21, 0xFF41, 0xFF10))],
+  ["Klein, hoch und gedreht"],
+  ["", ersetzen(liste("ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘQʀꜱᴛᴜᴠᴡxʏᴢ"))],
+  ["", ersetzen(liste("ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ", "ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾQᴿˢᵀᵁⱽᵂˣʸᶻ", "⁰¹²³⁴⁵⁶⁷⁸⁹"))],
+  ["", t => [...ersetzen(liste("ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz", "∀ᙠƆᗡƎℲ⅁HIſʞ⅂WNOԀΌᴚS⊥∩ΛMX⅄Z", "0ƖᄅƐㄣϛ9ㄥ86"))(t)].reverse().join("")],
+  ["Kreise und Kästchen"],
+  ["", ersetzen(kreise(0x24B6, 0x2460, "⓪"))],
+  ["", ersetzen((() => { const m = kreise(0x24B6, 0x2460, "⓪"); [...KLEIN].forEach((c, i) => m[c] = String.fromCodePoint(0x24D0 + i)); return m; })())],
+  ["", ersetzen(kreise(0x1F150, 0x2776, "⓿"))],
+  ["", ersetzen(kreise(0x1F130, 0x2460, "⓪"))],
+  ["", ersetzen(kreise(0x1F170, 0x2776, "⓿"))],
+  ["Sieht aus wie ..."],
+  ["", ersetzen(liste("₳฿₵ĐɆ₣₲ⱧłJ₭Ⱡ₥₦Ø₱QⱤ₴₮ɄV₩ӾɎⱫ"))],
+  ["", ersetzen(liste("卂乃匚ᗪ乇千Ꮆ卄丨ﾌҜㄥ爪几ㄖ卩Ɋ尺丂ㄒㄩᐯ山乂ㄚ乙"))],
+  ["", ersetzen(liste("ﾑ乃ᄃり乇ｷムんﾉﾌズﾚﾶ刀のｱゐ尺丂ｲひ√Wﾒﾘ乙"))],
+  ["", ersetzen(liste("ᏗᏰፈᎴᏋᎦᎶᏂᎥᏠᏦᏝᎷᏁᎧᎮᎤᏒᏕᏖᏬᏉᏇጀᎩፚ"))],
+  ["", ersetzen(liste("ᗩᗷᑢᕲᘿᖴᘜᕼᓰᒚᖽᒪᘻᘉᓍᕵᕴᖇSᖶᑘᐺᘺ᙭ᖻᗱ"))],
+  ["", ersetzen(liste("ąცƈɖɛʄɠɧıʝƙƖɱŋơ℘զཞʂɬų۷ῳҳყʑ"))],
+  ["", ersetzen(liste("αв¢∂єƒgнιנкℓмησρqяѕтυνωχуz"))],
+  ["", ersetzen(liste("ǟɮƈɖɛʄɢɦɨʝӄʟʍռօքզʀֆȶʊʋաӼʏʐ"))],
+  ["", ersetzen(liste("ค๒ς๔єŦﻮђเןкɭ๓ภ๏קợгรՇยשฬאץչ"))],
+  ["Striche und Effekte"],
+  ["", mitZeichen("\u0336")],
+  ["", mitZeichen("\u0338")],
+  ["", mitZeichen("\u0332")],
+  ["", mitZeichen("\u0333")],
+  ["", mitZeichen("\u0359")],
+  ["", mitZeichen("\u033E")],
+  ["", mitZeichen("\u034E")],
+  ["", mitZeichen("\u035B")],
+  ["", mitZeichen("\u0489")],
+  ["", t => [...t].map(c => c.trim() ? c + Array.from({length: 4}, () => String.fromCharCode(0x300 + Math.random() * 112)).join("") : c).join("")]
+];
+
+const ergebnisse = [];
+let aktuelleGruppe;
+for (const [name, umwandeln] of schriften) {
+  if (!umwandeln) {
+    aktuelleGruppe = neu("details", "", document.getElementById("schriften"));
+    neu("summary", name, aktuelleGruppe);
+    continue;
+  }
+  const b = kopierknopf("", aktuelleGruppe, "f");
+  b.dir = "ltr";
+  ergebnisse.push([b, umwandeln]);
+}
+
+function aktualisieren() {
+  const text = eingabe.value || "Hallo Welt 123";
+  for (const [knopf, umwandeln] of ergebnisse) knopf.textContent = umwandeln(text);
+}
+eingabe.oninput = aktualisieren;
+aktualisieren();
+</script>
+</body>
+</html>
