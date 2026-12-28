@@ -11,475 +11,285 @@
 <meta property="og:description" content="Gaming & Development – alle Links an einem Ort.">
 <meta property="og:image" content="assets/logo.jpg">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root {
-  --accent: #ff3333;
-  --cyan: #00ffff;
-  --muted: #9a9a9a;
-}
+:root { --red: #ff3333; --cyan: #00ffff; --gray: #9a9a9a; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  font-family: 'Press Start 2P', 'Courier New', monospace;
-  background: #000;
-  color: #fff;
-  overflow-x: hidden;
+body { font-family: 'Press Start 2P', monospace; background: #000; color: #fff; overflow-x: hidden; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+#matrix, #sparks, .scanlines { position: fixed; inset: 0; pointer-events: none; }
+#matrix { z-index: 1; overflow: hidden; }
+#sparks { z-index: 2; width: 100%; height: 100%; }
+.scanlines {
+  background:
+    repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 4px),
+    linear-gradient(to right, rgba(255,51,51,.05) 1px, transparent 1px) 0 0 / 20px 100%,
+    linear-gradient(rgba(0,255,255,.05) 1px, transparent 1px) 0 0 / 100% 20px;
 }
-#effects { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-#matrix { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.matrix-column {
+.rain {
   position: absolute; top: 0;
   font: 14px/16px 'Courier New', monospace; white-space: pre; text-align: center;
   color: transparent;
-  background: linear-gradient(to bottom, rgba(255,51,51,0), rgba(255,51,51,.75));
+  background: linear-gradient(rgba(255,51,51,0), rgba(255,51,51,.75));
   -webkit-background-clip: text; background-clip: text;
-  will-change: transform;
-  animation: matrix-fall linear infinite;
+  animation: fall linear infinite;
 }
-@keyframes matrix-fall {
-  from { transform: translate3d(0, -100%, 0); }
-  to { transform: translate3d(0, 100vh, 0); }
-}
-.scanlines {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.35) 2px 4px),
-    linear-gradient(to right, rgba(255,51,51,.05) 1px, transparent 1px) 0 0 / 20px 100%,
-    linear-gradient(to bottom, rgba(0,255,255,.05) 1px, transparent 1px) 0 0 / 100% 20px;
+@keyframes fall { from { transform: translateY(-100%); } to { transform: translateY(100vh); } }
+
+.start-screen {
+  position: fixed; inset: 0; z-index: 1000; width: 100%;
+  background: rgba(0,0,0,.95); border: 0; cursor: pointer;
+  font: 2rem 'Press Start 2P', monospace; color: var(--red); text-shadow: 0 0 20px var(--red);
+  transition: opacity .5s;
 }
 
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+main {
+  position: relative; z-index: 2; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 0 15px; text-align: center; opacity: 0; transition: opacity .5s;
+}
+main.visible { opacity: 1; }
+.logo {
+  width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+  border: 3px solid var(--red); box-shadow: 0 0 20px rgba(255,51,51,.6);
+}
+.name {
+  margin: 20px 0 15px; font: 28px 'Press Start 2P', monospace; color: var(--red);
+  background: none; border: 0; cursor: pointer;
+}
+.name:hover { animation: text-glitch .5s linear infinite; }
+@keyframes text-glitch {
+  0%, 100% { text-shadow: 1px 0 var(--red), -1px 0 var(--cyan); }
+  50% { text-shadow: -1px 0 var(--red), 1px 0 var(--cyan); }
+}
+.subtitle { font-size: 14px; color: var(--gray); min-height: 1.4em; }
+.subtitle span { display: inline-block; white-space: pre; }
+.subtitle span:hover { transform: translate(2px, -2px); color: var(--red); }
 
-.glitch-active { animation: full-glitch .2s linear infinite; }
-@keyframes full-glitch {
-  0%, 100% { transform: translate(1px, -1px); filter: hue-rotate(90deg); }
-  50% { transform: translate(-1px, 1px); filter: hue-rotate(180deg); }
-}
-
-.enter-screen {
-  position: fixed; inset: 0; z-index: 1000;
-  background: rgba(0,0,0,.95);
-  display: flex; justify-content: center; align-items: center;
-  border: 0; cursor: pointer; width: 100%;
-  font-family: inherit;
-  transition: opacity .5s ease;
-}
-.enter-text {
-  font-size: 2rem; color: var(--accent);
-  text-shadow: 0 0 20px var(--accent);
-  animation: pulse 2s ease-in-out infinite alternate;
-}
-@keyframes pulse { from { opacity: .7; } to { opacity: 1; } }
-
-.main-content {
-  position: relative; z-index: 2;
-  display: flex; justify-content: center; align-items: center;
-  min-height: 100vh; text-align: center;
-  opacity: 0; transition: opacity .5s ease;
-}
-.main-content.visible { opacity: 1; }
-.container { max-width: 500px; padding: 0 15px; }
-.profile { margin-bottom: 40px; }
-.profile-image {
-  width: 120px; height: 120px; border-radius: 50%;
-  margin: 0 auto 20px; display: block; object-fit: cover;
-  border: 3px solid var(--accent);
-  box-shadow: 0 0 20px rgba(255,51,51,.6);
-}
-.profile-name {
-  font-size: 28px; font-weight: normal; color: var(--accent);
-  margin-bottom: 15px; letter-spacing: 1px; cursor: pointer;
-  background: none; border: 0; font-family: inherit;
-}
-.profile-name:hover { animation: glitch .5s linear infinite; }
-@keyframes glitch {
-  0%, 100% { text-shadow: 1px 0 var(--accent), -1px 0 var(--cyan); }
-  50% { text-shadow: -1px 0 var(--accent), 1px 0 var(--cyan); }
-}
-.profile-subtitle { font-size: 14px; color: var(--muted); min-height: 1.4em; }
-.profile-subtitle span { display: inline-block; transition: transform .1s ease, color .1s ease; }
-.profile-subtitle span:hover { transform: translate(2px, -2px); color: var(--accent); }
-
-.social-links { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 30px; }
-.social { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.social-icon {
-  position: relative; overflow: hidden;
+nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-top: 30px; max-width: 500px; }
+.link { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; color: var(--gray); font-size: 10px; }
+.icon {
   width: 50px; height: 50px; border-radius: 8px;
   background: rgba(30,30,30,.8); border: 1px solid #333;
   display: flex; align-items: center; justify-content: center;
-  text-decoration: none;
-  transition: all .2s ease;
 }
-.social-icon:hover, .social-icon:focus-visible {
-  background: rgba(50,50,50,.9);
-  border-color: var(--accent);
-  transform: translateY(-2px);
-  box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
-  animation: social-glitch .5s linear infinite, social-pulse 1s ease-in-out infinite alternate;
+.icon svg, .icon img { width: 26px; height: 26px; object-fit: contain; }
+.link:hover, .link:focus-visible { color: var(--red); }
+.link:hover .icon, .link:focus-visible .icon {
+  border-color: var(--red); box-shadow: 0 0 10px var(--red), 0 0 30px var(--red);
+  animation: shake .5s linear infinite;
 }
-.social-icon::before, .social-icon::after {
-  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease;
-}
-.social-icon::before { border: 2px solid var(--accent); animation: border-pulse 1.5s linear infinite; }
-.social-icon::after { border: 2px solid var(--cyan); animation: border-pulse 1.5s linear infinite .75s; }
-.social-icon:hover::before, .social-icon:hover::after,
-.social-icon:focus-visible::before, .social-icon:focus-visible::after { opacity: 1; }
-@keyframes border-pulse {
-  0% { transform: scale(1); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: scale(1.2); opacity: 0; }
-}
-@keyframes social-glitch {
-  0%, 100% { transform: translate(1px, -3px); }
-  50% { transform: translate(-1px, -1px); }
-}
-@keyframes social-pulse {
-  from { box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent); }
-  to { box-shadow: 0 0 5px var(--accent), 0 0 40px var(--accent); }
-}
-.social-icon svg { width: 24px; height: 24px; }
-.social-label { font-size: 10px; color: var(--muted); }
-.social:hover .social-label, .social:focus-within .social-label { color: var(--accent); }
+@keyframes shake { 0%, 100% { transform: translate(1px, -3px); } 50% { transform: translate(-1px, -1px); } }
 
-.music-player {
+.player {
   position: fixed; top: 20px; left: 20px; z-index: 100;
-  background: rgba(12,12,12,.85);
-  border: 1px solid rgba(255,51,51,.35);
-  border-radius: 999px; padding: 10px 20px 10px 16px;
-  display: flex; align-items: center; gap: 14px;
-  box-shadow: 0 0 18px rgba(255,51,51,.18);
-  transition: border-color .2s ease, box-shadow .2s ease;
+  display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 16px;
+  background: rgba(12,12,12,.85); border: 1px solid rgba(255,51,51,.35); border-radius: 99px;
 }
-.music-player:hover { border-color: rgba(255,51,51,.7); box-shadow: 0 0 22px rgba(255,51,51,.35); }
-.volume-btn { background: none; border: 0; cursor: pointer; display: flex; border-radius: 50%; }
-.volume-icon { width: 22px; height: 22px; fill: #fff; transition: transform .2s ease, fill .2s ease; }
-.volume-btn:hover .volume-icon { transform: scale(1.12); fill: var(--accent); }
-.volume-slider {
-  --fill: 30%;
-  -webkit-appearance: none; appearance: none;
-  width: 110px; height: 5px; border-radius: 999px; outline: none; cursor: pointer;
-  background: linear-gradient(to right, var(--accent) var(--fill), rgba(255,255,255,.22) var(--fill));
-}
-.volume-slider::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
-  background: #fff; border: 0; box-shadow: 0 0 8px rgba(255,51,51,.8);
-  transition: transform .15s ease;
-}
-.volume-slider::-moz-range-thumb {
-  width: 13px; height: 13px; border-radius: 50%; border: 0;
-  background: #fff; box-shadow: 0 0 8px rgba(255,51,51,.8);
-}
-.volume-slider::-moz-range-track { background: transparent; }
-.volume-slider:hover::-webkit-slider-thumb { transform: scale(1.2); }
+.player button { background: none; border: 0; color: #fff; cursor: pointer; font-size: 18px; }
+.player input { width: 110px; accent-color: var(--red); cursor: pointer; }
 
-@media (max-width: 600px) {
-  .music-player { top: 10px; left: 10px; }
-  .profile-name { font-size: 22px; }
-  .volume-slider { width: 90px; }
+.glitching { animation: page-glitch .2s linear infinite; }
+@keyframes page-glitch {
+  0%, 100% { transform: translate(1px, -1px); filter: hue-rotate(90deg); }
+  50% { transform: translate(-1px, 1px); filter: hue-rotate(180deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .enter-text { animation: none; }
+@media (max-width: 600px) {
+  .player { top: 10px; left: 10px; }
+  .name { font-size: 22px; }
 }
 </style>
 </head>
 <body>
-<button class="enter-screen" id="enterScreen" type="button" aria-label="Seite betreten"><span class="enter-text">Click to enter...</span></button>
-
+<button class="start-screen" id="startScreen" type="button">Click to enter...</button>
 <div id="matrix" aria-hidden="true"></div>
-<canvas id="effects" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
 <div class="scanlines" aria-hidden="true"></div>
 
-<main class="main-content" id="mainContent">
-  <div class="container">
-    <div class="profile">
-      <img class="profile-image" src="assets/logo.jpg" alt="ConsoleCrafter Logo" width="120" height="120">
-      <button class="profile-name" id="profileName" type="button">ConsoleCrafter</button>
-      <div class="profile-subtitle" id="subtitle" aria-label="Gaming &amp; Development"></div>
-    </div>
+<main id="page">
+  <img class="logo" src="assets/logo.jpg" alt="ConsoleCrafter Logo">
+  <button class="name" id="name" type="button">ConsoleCrafter</button>
+  <div class="subtitle" id="subtitle" aria-label="Gaming &amp; Development"></div>
 
-    <nav class="social-links" aria-label="Social Links">
-      <div class="social">
-        <a href="https://discord.gg/5kMkvcPqjc" class="social-icon" target="_blank" rel="noopener" aria-label="Discord">
-          <svg viewBox="0 0 24 24" fill="#5865F2" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.019 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1568 2.4189Z"/></svg>
-        </a>
-        <span class="social-label">Discord</span>
-      </div>
-      <div class="social">
-        <a href="https://www.youtube.com/@consolecrafterr" class="social-icon" target="_blank" rel="noopener" aria-label="YouTube @consolecrafterr">
-          <svg aria-hidden="true"><use href="#youtubeIcon"/></svg>
-        </a>
-        <span class="social-label">YouTube</span>
-      </div>
-      <div class="social">
-        <a href="https://www.youtube.com/@vorticclient" class="social-icon" target="_blank" rel="noopener" aria-label="YouTube @vorticclient (Vortic Client)">
-          <svg aria-hidden="true"><use href="#youtubeIcon"/></svg>
-        </a>
-        <span class="social-label">Vortic</span>
-      </div>
-      <div class="social">
-        <a href="https://github.com/consolecrafter" class="social-icon" target="_blank" rel="noopener" aria-label="GitHub @consolecrafter">
-          <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12 0 17.302 3.438 21.8 8.207 23.387c.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
-        </a>
-        <span class="social-label">GitHub</span>
-      </div>
-      <div class="social">
-        <a href="https://consolecrafter.de/utils" class="social-icon" aria-label="Utils">
-          <svg viewBox="0 0 24 24" fill="#00ffff" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
-        </a>
-        <span class="social-label">Utils</span>
-      </div>
-    </nav>
-  </div>
+  <nav aria-label="Social Links">
+    <a class="link" href="https://discord.gg/5kMkvcPqjc" target="_blank" rel="noopener">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="#5865F2"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.019 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1568 2.4189Z"/></svg></span>
+      Discord
+    </a>
+    <a class="link" href="https://www.youtube.com/@consolecrafterr" target="_blank" rel="noopener">
+      <span class="icon"><svg viewBox="0 0 24 24"><rect x="0" y="4" width="24" height="16" rx="4" fill="#f00"/><path d="M9.5 8.5v7l6.5-3.500z" fill="#fff"/></svg></span>
+      YouTube
+    </a>
+    <a class="link" href="https://www.youtube.com/@vorticclient" target="_blank" rel="noopener">
+      <span class="icon"><svg viewBox="0 0 24 24"><rect x="0" y="4" width="24" height="16" rx="4" fill="#f00"/><path d="M9.5 8.5v7l6.5-3.500z" fill="#fff"/></svg></span>
+      Vortic
+    </a>
+    <a class="link" href="https://github.com/consolecrafter" target="_blank" rel="noopener">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 0C5.374 0 0 5.373 0 12 0 17.302 3.438 21.8 8.207 23.387c.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg></span>
+      GitHub
+    </a>
+    <a class="link" href="https://consolecrafter.de/utils">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="#0ff"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span>
+      Utils
+    </a>
+    <a class="link" href="https://blockbuild.eu" target="_blank" rel="noopener">
+      <span class="icon"><img src="https://toppng.com/uploads/thumbnail/block-of-grass-from-the-game-minecraft-minecraft-grass-block-vector-11562868488whfdyakzjr.png" alt="" referrerpolicy="no-referrer"></span>
+      BlockBuild
+    </a>
+  </nav>
 </main>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="youtubeIcon" viewBox="0 0 24 24" fill="#ff0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
-</svg>
-
-<div class="music-player">
-  <button class="volume-btn" id="muteButton" type="button" aria-label="Ton stummschalten">
-    <svg class="volume-icon" id="volumeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-  </button>
-  <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" aria-label="Lautstärke">
+<div class="player">
+  <button id="muteButton" type="button" aria-label="Ton an oder aus">🔊</button>
+  <input type="range" id="volumeSlider" min="0" max="100" aria-label="Lautstärke">
 </div>
-
-
-<audio id="backgroundMusic" loop preload="auto"><source src="assets/music.mp3" type="audio/mpeg"></audio>
+<audio id="music" src="assets/music.mp3" loop></audio>
 
 <script>
-(() => {
-  'use strict';
+const startScreen = document.getElementById('startScreen');
+const page = document.getElementById('page');
+const music = document.getElementById('music');
+const muteButton = document.getElementById('muteButton');
+const volumeSlider = document.getElementById('volumeSlider');
 
-  const settings = {
-    subtitle: 'Gaming & Development',
-    typingDelay: 100,
-    defaultVolume: 0.3,
-    matrixLetters: '0123456789ABCDEF!@#$%^&*()_+-=[]{}|;:",./<>?~`',
-    matrixColumnWidth: 22,
-    particleCount: 25,
-    trailSeconds: 0.8,
-    maxTrailPoints: 25
-  };
-  const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- Musik ----------
+let savedVolume = null;
+try { savedVolume = localStorage.getItem('cc-volume'); } catch {}
 
-  const byId = id => document.getElementById(id);
-  const enterScreen = byId('enterScreen');
-  const mainContent = byId('mainContent');
-  const backgroundMusic = byId('backgroundMusic');
-  const volumeSlider = byId('volumeSlider');
-  const muteButton = byId('muteButton');
-  const volumeIcon = byId('volumeIcon');
-  const profileName = byId('profileName');
-  const subtitle = byId('subtitle');
+function setVolume(percent) {
+  music.volume = percent / 100;
+  volumeSlider.value = percent;
+  muteButton.textContent = percent == 0 ? '🔇' : '🔊';
+}
 
-  const volumeIcons = {
-    mute: '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>',
-    low: '<path d="M18.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM5 9v6h4l5 5V4L9 9H5z"/>',
-    high: '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>'
-  };
+function saveVolume() {
+  try { localStorage.setItem('cc-volume', music.volume); } catch {}
+}
 
-  const storage = {
-    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
-    set(key, value) { try { localStorage.setItem(key, value); } catch {} }
-  };
+setVolume(savedVolume === null ? 30 : Math.round(savedVolume * 100));
+let volumeBeforeMute = volumeSlider.value > 0 ? volumeSlider.value : 30;
 
-  let volume = parseFloat(storage.get('cc-volume'));
-  if (!(volume >= 0 && volume <= 1)) volume = settings.defaultVolume;
-  let previousVolume = parseFloat(storage.get('cc-last-volume'));
-  if (!(previousVolume > 0 && previousVolume <= 1)) previousVolume = volume || settings.defaultVolume;
+volumeSlider.addEventListener('input', () => {
+  setVolume(volumeSlider.value);
+  saveVolume();
+});
 
-  function setVolume(newVolume, shouldSave = true) {
-    volume = newVolume;
-    backgroundMusic.volume = volume;
-
-    const percent = Math.round(volume * 100);
-    volumeSlider.value = percent;
-    volumeSlider.style.setProperty('--fill', percent + '%');
-    volumeIcon.innerHTML = volume === 0 ? volumeIcons.mute : volume < 0.5 ? volumeIcons.low : volumeIcons.high;
-    muteButton.setAttribute('aria-label', volume === 0 ? 'Ton einschalten' : 'Ton stummschalten');
-
-    if (volume > 0) previousVolume = volume;
-    if (shouldSave) {
-      storage.set('cc-volume', volume);
-      if (volume > 0) storage.set('cc-last-volume', volume);
-    }
+muteButton.addEventListener('click', () => {
+  if (music.volume > 0) {
+    volumeBeforeMute = volumeSlider.value;
+    setVolume(0);
+  } else {
+    setVolume(volumeBeforeMute);
   }
-  setVolume(volume, false);
+  saveVolume();
+});
 
-  volumeSlider.addEventListener('input', () => setVolume(volumeSlider.value / 100));
-  muteButton.addEventListener('click', () => setVolume(volume > 0 ? 0 : previousVolume));
+// ---------- Start ----------
+function typeSubtitle(text, position = 0) {
+  if (position >= text.length) return;
+  const letter = document.createElement('span');
+  letter.textContent = text[position];
+  document.getElementById('subtitle').appendChild(letter);
+  setTimeout(() => typeSubtitle(text, position + 1), 100);
+}
 
-  function typeSubtitle() {
-    const letters = [...settings.subtitle];
-    let position = 0;
+startScreen.addEventListener('click', () => {
+  music.play().catch(() => {});
+  startScreen.style.opacity = 0;
+  page.classList.add('visible');
+  setTimeout(() => {
+    startScreen.remove();
+    typeSubtitle('Gaming & Development');
+  }, 500);
+}, { once: true });
 
-    function typeNextLetter() {
-      if (position >= letters.length) return;
-      const letter = document.createElement('span');
-      letter.textContent = letters[position] === ' ' ? '\u00a0' : letters[position];
-      subtitle.appendChild(letter);
-      position++;
-      setTimeout(typeNextLetter, prefersReducedMotion ? 0 : settings.typingDelay);
-    }
-    typeNextLetter();
+document.getElementById('name').addEventListener('click', () => {
+  document.body.classList.add('glitching');
+  setTimeout(() => document.body.classList.remove('glitching'), 500);
+});
+
+// ---------- Matrix-Regen ----------
+const matrix = document.getElementById('matrix');
+const symbols = '0123456789ABCDEF!@#$%^&*()_+-=[]{}';
+
+function randomText() {
+  let text = '';
+  const length = 14 + Math.random() * 22;
+  for (let i = 0; i < length; i++) {
+    text += symbols[Math.floor(Math.random() * symbols.length)] + '\n';
   }
+  return text;
+}
 
-  function playMusic() {
-    backgroundMusic.play().catch(() => {
-      const tryAgain = () => backgroundMusic.play().catch(() => {});
-      addEventListener('pointerdown', tryAgain, { once: true });
-      addEventListener('keydown', tryAgain, { once: true });
-    });
+function buildMatrix() {
+  matrix.textContent = '';
+  for (let x = 0; x < innerWidth; x += 22) {
+    const column = document.createElement('div');
+    const duration = 6 + Math.random() * 8;
+    column.className = 'rain';
+    column.textContent = randomText();
+    column.style.left = x + 'px';
+    column.style.animationDuration = duration + 's';
+    column.style.animationDelay = -Math.random() * duration + 's';
+    matrix.appendChild(column);
   }
+}
 
-  enterScreen.addEventListener('click', () => {
-    enterScreen.style.opacity = '0';
-    mainContent.classList.add('visible');
-    setTimeout(() => {
-      enterScreen.style.display = 'none';
-      playMusic();
-      typeSubtitle();
-    }, 500);
-  }, { once: true });
+setInterval(() => {
+  const columns = matrix.children;
+  columns[Math.floor(Math.random() * columns.length)].textContent = randomText();
+}, 350);
 
-  profileName.addEventListener('click', () => {
-    document.body.classList.add('glitch-active');
-    setTimeout(() => document.body.classList.remove('glitch-active'), 500);
-  });
+// ---------- Funken und Mausspur ----------
+const canvas = document.getElementById('sparks');
+const brush = canvas.getContext('2d');
+let sparks = [];
+let trail = [];
 
-  const matrix = byId('matrix');
-  let matrixColumns = [];
-
-  function randomColumnText() {
-    const length = 14 + Math.floor(Math.random() * 22);
-    const letters = settings.matrixLetters;
-    return Array.from({ length }, () => letters[Math.floor(Math.random() * letters.length)]).join('\n');
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  sparks = [];
+  for (let i = 0; i < 25; i++) {
+    sparks.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, speed: 0.3 + Math.random() * 0.7 });
   }
+  buildMatrix();
+}
 
-  function createMatrix() {
-    matrix.textContent = '';
-    matrixColumns = [];
-    const columnCount = Math.ceil(innerWidth / settings.matrixColumnWidth);
+function drawDot(x, y, radius, opacity) {
+  brush.fillStyle = `rgba(255, 51, 51, ${opacity})`;
+  brush.beginPath();
+  brush.arc(x, y, radius, 0, Math.PI * 2);
+  brush.fill();
+}
 
-    for (let i = 0; i < columnCount; i++) {
-      const column = document.createElement('div');
-      const duration = 6 + Math.random() * 8;
-      column.className = 'matrix-column';
-      column.textContent = randomColumnText();
-      column.style.left = i * settings.matrixColumnWidth + 'px';
-      column.style.animationDuration = duration + 's';
-      column.style.animationDelay = -Math.random() * duration + 's';
-      matrix.appendChild(column);
-      matrixColumns.push(column);
-    }
-  }
-  createMatrix();
+function draw() {
+  brush.clearRect(0, 0, canvas.width, canvas.height);
 
-  setInterval(() => {
-    if (document.hidden || !matrixColumns.length) return;
-    const column = matrixColumns[Math.floor(Math.random() * matrixColumns.length)];
-    column.textContent = randomColumnText();
-  }, 350);
-
-  const canvas = byId('effects');
-  const context = canvas.getContext('2d');
-
-  const glowSprite = document.createElement('canvas');
-  glowSprite.width = glowSprite.height = 32;
-  const glowContext = glowSprite.getContext('2d');
-  const gradient = glowContext.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gradient.addColorStop(0, 'rgba(255,90,90,1)');
-  gradient.addColorStop(0.35, 'rgba(255,51,51,.6)');
-  gradient.addColorStop(1, 'rgba(255,51,51,0)');
-  glowContext.fillStyle = gradient;
-  glowContext.fillRect(0, 0, 32, 32);
-
-  let particles = [];
-  const mouseTrail = [];
-
-  function createParticle(startAnywhere) {
-    return {
-      x: Math.random() * canvas.width,
-      y: startAnywhere ? Math.random() * canvas.height : canvas.height + 10,
-      speed: 20 + Math.random() * 40,
-      radius: 1.5 + Math.random() * 1.5
-    };
+  for (const spark of sparks) {
+    spark.y -= spark.speed;
+    if (spark.y < 0) spark.y = canvas.height;
+    drawDot(spark.x, spark.y, 2, 0.8);
   }
 
-  function resizeCanvas() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
-    particles = Array.from({ length: settings.particleCount }, () => createParticle(true));
+  for (const point of trail) {
+    point.life -= 0.02;
+    if (point.life > 0) drawDot(point.x, point.y, 4 * point.life, point.life);
   }
-  resizeCanvas();
+  trail = trail.filter(point => point.life > 0);
 
-  let resizeTimer;
-  addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      createMatrix();
-      resizeCanvas();
-    }, 200);
-  });
+  requestAnimationFrame(draw);
+}
 
-  addEventListener('pointermove', event => {
-    mouseTrail.push({ x: event.clientX, y: event.clientY, time: performance.now() });
-    if (mouseTrail.length > settings.maxTrailPoints) mouseTrail.shift();
-  }, { passive: true });
+addEventListener('pointermove', event => {
+  trail.push({ x: event.clientX, y: event.clientY, life: 1 });
+  if (trail.length > 25) trail.shift();
+});
+addEventListener('resize', resize);
 
-  function drawGlow(x, y, size, opacity) {
-    context.globalAlpha = opacity;
-    context.drawImage(glowSprite, x - size / 2, y - size / 2, size, size);
-  }
-
-  const frameDuration = 1000 / 30;
-  let lastFrameTime = performance.now();
-  let animationId = 0;
-
-  function drawFrame(now) {
-    animationId = requestAnimationFrame(drawFrame);
-    if (now - lastFrameTime < frameDuration) return;
-
-    const secondsPassed = Math.min((now - lastFrameTime) / 1000, 0.1);
-    lastFrameTime = now;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (const particle of particles) {
-      particle.y -= particle.speed * secondsPassed;
-      if (particle.y < -10) Object.assign(particle, createParticle(false));
-      drawGlow(particle.x, particle.y, particle.radius * 6, 0.8);
-    }
-
-    for (let i = mouseTrail.length - 1; i >= 0; i--) {
-      const point = mouseTrail[i];
-      const age = (now - point.time) / 1000 / settings.trailSeconds;
-      if (age >= 1) {
-        mouseTrail.splice(0, i + 1);
-        break;
-      }
-      drawGlow(point.x, point.y, (4 * (1 - age) + 2) * 3, 0.9 * (1 - age));
-    }
-
-    context.globalAlpha = 1;
-  }
-
-  function startAnimation() {
-    if (animationId) return;
-    lastFrameTime = performance.now();
-    animationId = requestAnimationFrame(drawFrame);
-  }
-
-  function stopAnimation() {
-    cancelAnimationFrame(animationId);
-    animationId = 0;
-  }
-
-  document.addEventListener('visibilitychange', () => document.hidden ? stopAnimation() : startAnimation());
-  startAnimation();
-})();
+resize();
+draw();
 </script>
 </body>
 </html>
